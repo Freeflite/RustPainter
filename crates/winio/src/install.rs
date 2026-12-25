@@ -14,7 +14,7 @@ use windows_sys::core::GUID;
 use windows_sys::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
 use windows_sys::Win32::System::Com::CoTaskMemFree;
 use windows_sys::Win32::System::Registry::{RegDeleteTreeW, RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_DWORD, REG_SZ, RRF_RT_REG_SZ};
-use windows_sys::Win32::UI::Shell::{FOLDERID_LocalAppData, FOLDERID_Programs, FOLDERID_UserProgramFiles, SHGetKnownFolderPath};
+use windows_sys::Win32::UI::Shell::{FOLDERID_LocalAppData, FOLDERID_Programs, FOLDERID_UserProgramFiles, SHGetKnownFolderPath, KF_FLAG_CREATE};
 
 /// What gets installed, and what Settings → Apps says about it.
 pub struct Product<'a> {
@@ -41,9 +41,11 @@ fn wide(s: &str) -> Vec<u16> {
 
 fn known_folder(id: &GUID) -> Result<PathBuf> {
     let mut path: *mut u16 = std::ptr::null_mut();
+    // A fresh Windows account has no …\AppData\Local\Programs until something installs there,
+    // and the lookup fails for a folder that doesn't exist: create it.
     // SAFETY: `id` is a valid folder GUID and `path` a valid out pointer; a null token means the
     // current user.
-    let result = unsafe { SHGetKnownFolderPath(id, 0, std::ptr::null_mut(), &mut path) };
+    let result = unsafe { SHGetKnownFolderPath(id, KF_FLAG_CREATE as _, std::ptr::null_mut(), &mut path) };
     let folder = if result >= 0 && !path.is_null() {
         // SAFETY: on success the shell returns a NUL-terminated path.
         let len = (0..).take_while(|&i| unsafe { *path.add(i) } != 0).count();

@@ -35,8 +35,8 @@ start it from the Start menu, and delete the download.
 
 Say No to run it from wherever it is without installing; it won't ask again for that
 version. You can still install it later from the window (**About**, bottom left, →
-**Install**) or with `rustpainter install`. The zip on the Releases page holds the same
-exe with the license and this how-to.
+**Install**). The zip on the Releases page holds the same exe with the license and this
+how-to.
 
 Windows may warn that it "protected your PC", because the exe isn't code-signed. Choose
 **More info → Run anyway**. Each release lists checksums (`SHA256SUMS.txt`) and a build
@@ -46,13 +46,59 @@ prove the exe was built by the project's GitHub Actions from the published sourc
 Your sign setups, calibration, settings and previews live in `%LOCALAPPDATA%\RustPainter`.
 That holds for an installed copy and for a downloaded one.
 
-**Uninstall** from Settings → Apps, or run `rustpainter uninstall`. It removes the program,
-its shortcut and its Apps entry, then asks whether to delete your setups and calibration
-too (keep them if you'll install again). `rustpainter uninstall --quiet` asks nothing and
-keeps them.
-## The window
+**Uninstall** from Settings → Apps. It removes the program, its shortcut and its Apps
+entry, then asks whether to delete your setups and calibration too (keep them if you'll
+install again).
 
-Run `rustpainter.exe` with no arguments (or double-click it) to open the window:
+## Getting started
+
+1. **Set up the sign (each time you move to another sign).** In Rust, open the sign,
+   press the camera button (reset view) and keep UI scale at 1.0. In RustPainter, click
+   **Set up sign…**, then click into Rust and press **F9**. On the screenshot that opens,
+   drag a box around the canvas and double-click it. Then drag a box from the top of
+   TOOLS down to the bottom of the colour picker and double-click it. Check that the
+   markers sit on the controls, then press **Enter**.
+
+   Then it measures the sign: click into Rust and press **F9** again. It paints two thin
+   diagonal lines and three dots (about 15 seconds; your painting covers them). The
+   lines' stair steps show the sign's own texture pixels (each kind of sign has its own
+   texture resolution), and the dots show how wide each brush SIZE paints there, so
+   nothing about the sign is chosen by hand. Esc skips this, and the first painting's
+   check measures it instead.
+
+   **First run:** if this PC isn't calibrated yet, the same F9 carries straight on into
+   calibration (about 2 more minutes), so a new PC needs nothing else.
+2. **Pick a picture.** Click **Open image…** (or drop one on the window), crop it if you
+   like, and choose a style and quality on the right. The middle shows how it will paint,
+   and the bottom bar how long it will take.
+3. **Paint.** Press **Paint**, click into Rust and press **F9**. Press **F9** again to
+   stop; **Resume** carries on where it stopped. When it's done, it photographs the sign
+   and compares it with the preview: the window says how close it came, and
+   `out\check.png` in the data folder shows preview | painting | where they differ. Check
+   the sign, then press **SAVE CHANGES** in Rust.
+
+**Banners:** the camera button shows a banner too close, running off the top and bottom
+of the screen (setup refuses a sign that does). Scroll the mouse wheel out over the banner
+until all of it shows with a gap above and below, then set up. Paint from that same view;
+if you close the sign, press the camera button and scroll out the same number of steps
+(the painter stops if the view doesn't match setup). Setup snaps the box to the cloth's
+outline against the grey backdrop, so the zigzag top and torn bottom are kept. The town
+sign post works like any sign; it mirrors one face onto both sides, so one paint covers it.
+
+**Don't zoom** otherwise. SIZE counts the canvas's own pixels, so zooming in only magnifies
+the same dots; it adds no detail. Use the same view for setup, calibration and painting:
+if the view doesn't match setup, the painter stops before painting.
+
+**Calibrate…** (under *This PC*) runs the first setup's calibration again; do it after
+changing resolution or graphics settings. Any sign, camera reset: it paints the canvas
+black, then white and yellow test marks, for about 2 minutes. Press **CANCEL** in Rust
+afterwards to throw the marks away.
+
+Each painting's check also reads the sign's texture grid off the painted canvas and keeps
+it with that sign's setup for later plans. Setting the same sign up again keeps what was
+measured.
+
+## The window
 
 - **Sign (left):** the sign you're at. *Set up sign…* finds its canvas and the paint
   controls, then measures it: there's no list of signs to keep and no kind of sign to
@@ -77,15 +123,15 @@ Run `rustpainter.exe` with no arguments (or double-click it) to open the window:
   brush tip, and for blend trim and texture, starting from where the simple slider was.
   The preview and estimate update as you change them. "Very close / close / rough" says how the
   painting compares with your image from a step back.
-- **Paint:** switch to Rust and press F9 (the window stays put: clicking into Rust puts it behind, or keep it on a second monitor). Press F9 again to stop. Progress shows at the
-  bottom. If painting stops, **Resume** continues the same plan where it stopped (no
-  `--from` codes), even if you've changed the settings since. The Resume button shows
-  that plan's own time left; the estimate beside Paint is only for the current settings.
-  If they differ, a yellow note says so: press **Forget**, then **Paint**, to use the
-  new settings.
+- **Paint:** press **Paint**, switch to Rust and press F9 (the window stays put: clicking
+  into Rust puts it behind, or keep it on a second monitor). Press F9 again to stop.
+  Progress shows at the bottom. If painting stops, **Resume** continues the same plan where
+  it stopped, even if you've changed the settings since. The Resume button shows that
+  plan's own time left; the estimate beside Paint is only for the current settings. If
+  they differ, a yellow note says so: press **Forget**, then **Paint**, to use the new
+  settings.
 
-Settings are saved in `rustpainter-ui.json` (in the data folder above). The command line below still works and
-plans exactly the same way (`--crop X,Y,W,H` in image pixels matches the window's crop).
+Settings are saved in `rustpainter-ui.json` (in the data folder above).
 
 ## Neon signs
 
@@ -119,159 +165,141 @@ How neon gets painted:
   quicker.
 - Start on a blank sign: old paint stays wherever the new picture is dark.
 
-From the command line, `plan` and `paint` at a set-up neon sign take `--preset spin`,
-`--text "OPEN LATE" --font "Arial Black"`, `--frames b.png c.png` and
-`--neon-style filled|outline|auto`. `plan` writes `out/neon_frame1.png` and on for
-each frame.
+## While it works
 
-## Quick start
+While RustPainter paints, measures a sign or calibrates:
+
+- **Status panel:** a small panel at the top of the screen (or another edge, wherever it
+  stays clear of the sign, its frame and the paint controls) says what RustPainter is
+  doing, the step, how much is done and the time left, and how to stop. It never takes
+  the focus and clicks go straight through it. Turn it off with the checkbox in the
+  window.
+- **Input lock:** the mouse and keyboard do nothing except **F9**, so a bump, a stray
+  touch or a remote-desktop click can't spoil a stroke. This covers input from remote
+  desktop tools too: only RustPainter's own input (which it tags) and F9 get through. F9
+  frees them at once and stops the run. They also work again whenever the run pauses
+  (another window took the focus), and on their own if the run ever goes quiet for 15
+  seconds. Ctrl+Alt+Del always works. Turn it off with the checkbox in the window.
+
+**Stopping:** press **F9** again at any time. With the input lock off, moving the mouse
+stops it too. (Esc also works with the lock off, but Rust closes the sign editor on Esc.)
+
+**If another window pops up** while painting, the painter pauses and lets go of the
+mouse. Click back into Rust (not on the canvas) and press **F9**: it re-applies the brush
+settings and repaints the stroke it was on.
+
+Only one RustPainter can wait for F9 or paint at a time; a second one refuses to start,
+so two copies can't fight over the mouse.
+
+## Status
+
+- [x] Planner, simulator and time estimate
+- [x] Setup (screenshot, canvas and controls boxes, canvas edge snapping)
+- [x] Calibration (hex field, brush size units, stroke length, input timing)
+- [x] Auto-painter with safety stops and resume
+- [x] Neon glow mode: soft brush and opacity
+- [x] Blend mode judged from a step back: prunes specks, soft glazes for tone
+- [x] Deep calibration capture and analysis
+- [x] Built-in brushes (`crates/core/src/brushes`): what each of the 7 brushes leaves, from
+      deep calibration (HDR off), so nobody needs to run it. Hard: flat colour and glazes;
+      square: pixel art (typed 1/1.2 the size, as it comes out 1.2 times bigger); medium:
+      soft-edged glazes and glows; soft: the faintest touches; splatter A/B and rough:
+      texture. Clicks aim against the measured 2.5 px mark offset. The plan summary lists
+      the strokes per brush.
+- [ ] Screenshot touch-up pass for missed spots; zoomed, tile-by-tile painting;
+      square and splatter brushes
+
+## Layout
+
+| Path | What it does |
+|---|---|
+| `crates/core` | Portable planning library: colors, stroke planner, simulator, time estimates, profile format |
+| `crates/core/src/brushes` | The game's 7 brushes and what one click of each leaves (measured, built in) |
+| `crates/winio` | Win32 wrappers: DPI, screen capture, synthetic mouse/keyboard, key polling, timing, the input lock, the status panel, and installing (shortcut, Apps entry) |
+| `crates/picker` | Fullscreen screenshot box picker used by setup |
+| `src/ui` | The window |
+| `src/commands` | One file per command: `plan`, `setup`, `calibrate`, `deepcal`, `paint` |
+| `src/deepcal` | Deep calibration: the test sheets, painting and capturing them |
+| `crates/core/src/blend/texture.rs`, `busy.rs` | The texture pass and the busyness score it is judged by |
+| `src/deepcal/analyze` | What the captured sheets show: screen colours, mixing, footprints, passes, drags, the check, timing |
+| `src/game` | Sign editor knowledge: control positions, guarded input driver (with the status panel and input lock, `guard.rs`), setup file |
+| `src/calib` | Calibration tests and image measurements |
+| `src/paint` | Replays a plan in the game |
+| `src/pipeline.rs`, `src/report` | Image to plan; preview images and summary text |
+| `profiles/` | Paint-UI profiles (`rust-default.toml` is uncalibrated) |
+| `src/install.rs`, `src/ui/about.rs` | Installing and uninstalling, the data folder, and the window's About section |
+| `scripts/`, `.github/workflows` | Release build (strips build-machine paths, checks exploit mitigations), packaging, the install check, and CI |
+
+## Building a release
+
+Pushing a tag such as `v0.2.0` (with release notes in `docs/releases/v0.2.0.md`) has GitHub Actions build, test, install-check and publish the release. By hand:
+
+```powershell
+pwsh scripts\build-release.ps1     # target\dist\release\rustpainter.exe, no build-machine paths
+pwsh scripts\package-release.ps1   # dist\: rustpainter.exe, the zip, SHA256SUMS.txt
+pwsh scripts\check-install.ps1 dist\rustpainter.exe   # install, check, uninstall
+```
+
+## License
+
+RustPainter is free for noncommercial use under the
+[PolyForm Noncommercial License 1.0.0](LICENSE.md). That covers personal use, use by
+noncommercial organizations, studying it and changing it. Anyone you pass it on to must
+also get the license and its `Required Notice:` lines, which credit the original.
+
+Selling RustPainter, or anything built on it, or using it commercially in any other way
+needs the copyright holder's permission. Ask through the project's GitHub page.
+
+Copyright 2026 FreeFlite.
+
+## Command line
+
+You don't need any of this to paint: the window does it all. Everything also works from
+a terminal, though, and plans exactly the same way. The commands read and write `setup\`,
+`profiles\`, `calib\` and `out\` in the folder they run in, so run them where your setups
+live. For an installed copy that's the data folder:
+
+```powershell
+cd $env:LOCALAPPDATA\RustPainter
+$rp = "$env:LOCALAPPDATA\Programs\RustPainter\rustpainter.exe"
+```
+
+From source, build it and run it in the project folder instead:
 
 ```powershell
 cargo build --release
 $rp = ".\target\release\rustpainter.exe"
 ```
 
-1. **Setup (each time you move to another sign).** In Rust, open the sign, press the
-   camera button (reset view) and keep UI scale at 1.0. Then:
-   ```powershell
-   & $rp setup
-   ```
-   Press **F9** in game. On the screenshot, drag a box around the canvas and
-   double-click it. Then drag a box from the top of TOOLS down to the bottom of the
-   colour picker and double-click it. Check that the markers sit on the controls, then
-   press **Enter**. Saved to `setup/` (look at `setup/check.png`).
+Run `& $rp` with no command to open the window, or any command with `--help` for all its
+options.
 
-   Then it measures the sign: click into Rust and press **F9** again. It paints two thin
-   diagonal lines and three dots (about 15 seconds; your painting covers them) and
-   compares the canvas before and after. The lines' stair steps show the sign's own
-   texture pixels. Each kind of sign has its own texture resolution: a landscape
-   picture frame is about 256 x 192, at 2.46 screen pixels each in the camera view. The
-   dots show how wide each brush SIZE paints there. Plans then use a grid of the sign's
-   texture pixels and type sizes to match, so nothing about the sign is chosen by hand.
-   Esc skips this, and the first painting's check measures the grid instead.
+### Setup, calibrate and paint
 
-   **First run:** if this PC isn't calibrated yet, the same F9 carries straight on into
-   calibration (step 2, about 2 more minutes), so a new PC needs nothing else.
+- `& $rp setup` is the window's *Set up sign…*: press **F9** in game, draw the two boxes,
+  **Enter**, then **F9** again to measure. It saves to `setup\` (look at
+  `setup\check.png`). `& $rp setup --auto` finds the sign on its own and keeps your
+  controls box, with no box drawing, then measures the sign the same way: handy when you
+  move to another sign.
+- `& $rp calibrate` is the window's *Calibrate…*. It writes `profiles\calibrated.toml`,
+  plus `calib\report.txt` and `calib\canvas.png`.
+- `& $rp paint logo.jpg` shows the plan, the time estimate and a preview
+  (`out\compare.png`), then waits for **F9** in game. Afterwards it writes `out\check.png`
+  (preview | painting | where they differ), `out\check.txt` (how far off, whether it lined
+  up, and solid / see-through / texture strokes apart) and `out\paint_log.txt` (every step
+  painted and how long each part took; a paint carried on after a stop adds to it). When
+  painting stops early it prints a `--from STEP:STROKE` to continue where it left off.
+  `--no-overlay` turns the status panel off and `--no-lock` the input lock.
+- `& $rp plan logo.jpg` does the same planning without touching the game.
+- `& $rp install` installs the copy you run, taking along the setups and calibration in
+  the current folder if you have none installed yet. `& $rp uninstall` is the same as
+  Settings → Apps; `--quiet` asks nothing and keeps your setups.
 
-   **Banners:** the camera button shows a banner too close, running off the top and
-   bottom of the screen (setup refuses a sign that does). Scroll the mouse wheel out over
-   the banner until all of it shows with a gap above and below, then set up. Paint from
-   that same view; if you close the sign, press the camera button and scroll out the same
-   number of steps (the painter stops if the view doesn't match setup). Setup snaps the box
-   to the cloth's outline against the grey backdrop, so the zigzag top and torn bottom
-   are kept. The town sign post works like any sign; it mirrors one face onto both sides,
-   so one paint covers it.
+### Planning options
 
-   **Switching to another sign:** open it, press the camera button, then run
-   `& $rp setup --auto` and press **F9**. It finds the sign on its own and keeps your
-   controls box, with no box drawing, then measures the sign as above.
-2. **Calibrate (done by the first setup; again after changing resolution or graphics
-   settings).** Any sign, camera reset, then:
-   ```powershell
-   & $rp calibrate
-   ```
-   Press **F9**. It paints the canvas black, then white and yellow test marks, for
-   about 2 minutes. It writes `profiles/calibrated.toml`, plus `calib/report.txt` and
-   `calib/canvas.png`. Press **CANCEL** in Rust afterwards to throw the marks away.
+`plan` and `paint` take the same options. `--crop X,Y,W,H` (in image pixels) matches the
+window's crop.
 
-   **Don't zoom.** SIZE counts the canvas's own pixels, so zooming in only magnifies the
-   same dots; it adds no detail. Use the camera-reset view for setup, calibration and
-   painting. If the view doesn't match setup, the painter stops before painting.
-3. **Paint.**
-   ```powershell
-   & $rp paint logo.jpg
-   ```
-   It shows the plan, the time estimate and a preview (`out/compare.png`), then waits
-   for **F9** in game. When it's done, it photographs the canvas and compares it with the
-   preview (`out/check.png`: preview | painting | where they differ, and `out/check.txt`:
-   how far off, whether it lined up, and solid / see-through / texture strokes apart).
-   Check the sign and press SAVE CHANGES.
-
-   The check also reads the sign's texture grid off the painted canvas. If it's coarser
-   than the plan was (setup's measuring was skipped, and fine detail couldn't survive),
-   it saves it with the sign's setup (`texel_px` in `setup.json`) for later plans.
-   Setting the same sign up again keeps what was measured.
-   `out/paint_log.txt` lists every step painted and how long each part took. A paint
-   carried on after a stop adds to the log rather than replacing it.
-
-Only one RustPainter can wait for F9 or paint at a time; a second one refuses to start,
-so two terminals can't fight over the mouse.
-
-**If another window pops up** while painting, the painter pauses and lets go of the
-mouse. Click back into Rust (not on the canvas) and press **F9**: it re-applies the brush
-settings and repaints the stroke it was on.
-
-**Stopping:** press **F9** again at any time. With the input lock off, moving the mouse
-stops it too. (Esc also works with the lock off, but Rust closes the sign editor on Esc.)
-When painting stops early it prints a `--from STEP:STROKE` to continue where it left off.
-
-**While it works** (painting, the setup's measuring, calibrating, deep calibration):
-
-- **Status panel:** a small panel at the top of the screen (or another edge, wherever it
-  stays clear of the sign, its frame and the paint controls) says what RustPainter is
-  doing, the step, how much is done and the time left, and how to stop. It never takes
-  the focus and clicks go straight through it. Turn it off with `--no-overlay`, or the
-  checkbox in the window.
-- **Input lock:** the mouse and keyboard do nothing except **F9**, so a bump, a stray
-  touch or a remote-desktop click can't spoil a stroke. This covers input from remote
-  desktop tools too: only RustPainter's own input (which it tags) and F9 get through. F9
-  frees them at once and stops the run. They also work again whenever the run pauses
-  (another window took the focus), and on their own if the run ever goes quiet for 15
-  seconds. Ctrl+Alt+Del always works. Turn it off with `--no-lock`, or the checkbox.
-
-### Deep calibration
-
-You don't need to run this, and it's not in the window: what it found about every brush
-is built into the app (`crates/core/src/brushes`). It's here on the command line to
-re-check them after a game update, or to measure a new family of signs (neon signs have
-their own brushes).
-
-To learn exactly how every move looks and what it costs (the basis of an actions library
-the planner picks moves from), deep calibration paints 12 sheets of test marks, about
-3,300 strokes in roughly 30 minutes, and saves a screenshot of each sheet with a record
-of every mark. Colours are the typed hex values throughout (HDR can stay on): the
-analysis learns how each typed colour shows on screen from the solid colours the sheets
-paint, and reads every mark against what was under it on its own sheet.
-
-| Sheets | What they teach |
-|---|---|
-| spots, big-spots | every brush (soft, medium, hard, square, rough, splatter A/B) at 8 sizes, repeated: footprints, and whether textured brushes repeat their pattern |
-| opacity | every brush at 8 opacities with 1-5 passes, as spots, lines and back-and-forth drags |
-| blends | 6 colours over 12 base colours at 4 opacities: how colours mix |
-| textures | drags with soft and textured brushes at 5 spacings and 3 sizes |
-| random | random brush, size, opacity, colour, passes and base colour: a check for the fitted models |
-
-It only captures; the analysis runs afterwards on the screenshots, as often as needed,
-without painting again. Use a blank sign you don't need (every sheet starts by painting
-the whole canvas), and press CANCEL in Rust afterwards. Stopping (F9, or moving the
-mouse with the input lock off) is safe: the next run carries on from the sheet that was stopped.
-```powershell
-& $rp deepcal --dry-run   # the sheets and their drawings (layout.png), no painting
-& $rp deepcal             # paint them (F9 to start)
-```
-Results go to `setup/deepcal/` (the sign's setup folder): `program.json` with every
-test, and per sheet `ground.png`, `bases.png`, `after.png` and `log.json` (how long each
-setting change and stroke took). `--sheets 1,2` paints only those, `--again` repaints.
-The sheets are laid out for the sign's canvas size, so a different sign can't carry on
-a run started on another (delete the folder, or use `--out`, to start over).
-
-Then work out what they show (any time, without the game; it reads whichever sheets are
-finished):
-```powershell
-& $rp deepcal --analyze
-```
-This writes `setup/deepcal/analysis/`: `report.txt` (how typed colours show on screen,
-which colour space the game mixes in, every brush's footprint and real size, what each
-opacity and 1-5 passes really leave, textured drags, how well all that predicts the
-random marks compared with the planner's built-in brushes, and what every setting change
-cost), `model.json` (the same as numbers, for the planner) and `footprints.png` (every
-brush's mark as read).
-
-`plan` does steps 1-3's planning without touching the game:
-```powershell
-& $rp plan logo.jpg
-```
-Useful options:
 - `--auto`: plan flat, blend and (for bright lines on a dark background) glow, and keep
   the best trade-off: step-back difference plus paint time priced at `--trim`'s rate.
   Pixel art stays flat.
@@ -311,64 +339,54 @@ Useful options:
 - `--denoise`, `--spill 0.16` (faster on noisy art, small visible errors),
   `--fit contain|cover|stretch`.
 
-Run any command with `--help` for all of them.
+At a set-up neon sign, `plan` and `paint` also take `--preset spin`,
+`--text "OPEN LATE" --font "Arial Black"`, `--frames b.png c.png` and
+`--neon-style filled|outline|auto`. `plan` writes `out\neon_frame1.png` and on for each
+frame.
 
-## Status
+### Deep calibration
 
-- [x] Planner, simulator and time estimate
-- [x] Setup (screenshot, canvas and controls boxes, canvas edge snapping)
-- [x] Calibration (hex field, brush size units, stroke length, input timing)
-- [x] Auto-painter with safety stops and resume
-- [x] Neon glow mode: soft brush and opacity (`--glow`)
-- [x] Blend mode judged from a step back: prunes specks, soft glazes for tone (`--blend`)
-- [x] Deep calibration capture (`deepcal`) and analysis (`deepcal --analyze`)
-- [x] Built-in brushes (`crates/core/src/brushes`): what each of the 7 brushes leaves, from
-      deep calibration (HDR off), so nobody needs to run it. Hard: flat colour and glazes;
-      square: pixel art (typed 1/1.2 the size, as it comes out 1.2 times bigger); medium:
-      soft-edged glazes and glows; soft: the faintest touches; splatter A/B and rough:
-      texture. Clicks aim against the measured 2.5 px mark offset. The plan summary lists
-      the strokes per brush.
-- [ ] Screenshot touch-up pass for missed spots; zoomed, tile-by-tile painting;
-      square and splatter brushes
+You don't need to run this, and it's not in the window: what it found about every brush
+is built into the app (`crates/core/src/brushes`). It's here to re-check them after a
+game update, or to measure a new family of signs (neon signs have their own brushes).
 
-## Layout
+To learn exactly how every move looks and what it costs (the basis of an actions library
+the planner picks moves from), deep calibration paints 12 sheets of test marks, about
+3,300 strokes in roughly 30 minutes, and saves a screenshot of each sheet with a record
+of every mark. Colours are the typed hex values throughout (HDR can stay on): the
+analysis learns how each typed colour shows on screen from the solid colours the sheets
+paint, and reads every mark against what was under it on its own sheet.
 
-| Path | What it does |
+| Sheets | What they teach |
 |---|---|
-| `crates/core` | Portable planning library: colors, stroke planner, simulator, time estimates, profile format |
-| `crates/core/src/brushes` | The game's 7 brushes and what one click of each leaves (measured, built in) |
-| `crates/winio` | Win32 wrappers: DPI, screen capture, synthetic mouse/keyboard, key polling, timing, the input lock, the status panel, and installing (shortcut, Apps entry) |
-| `crates/picker` | Fullscreen screenshot box picker used by `setup` |
-| `src/commands` | One file per command: `plan`, `setup`, `calibrate`, `deepcal`, `paint` |
-| `src/deepcal` | Deep calibration: the test sheets, painting and capturing them |
-| `crates/core/src/blend/texture.rs`, `busy.rs` | The texture pass and the busyness score it is judged by |
-| `src/deepcal/analyze` | What the captured sheets show: screen colours, mixing, footprints, passes, drags, the check, timing |
-| `src/game` | Sign editor knowledge: control positions, guarded input driver (with the status panel and input lock, `guard.rs`), setup file |
-| `src/calib` | Calibration tests and image measurements |
-| `src/paint` | Replays a plan in the game |
-| `src/pipeline.rs`, `src/report` | Image to plan; preview images and summary text |
-| `profiles/` | Paint-UI profiles (`rust-default.toml` is uncalibrated) |
-| `src/install.rs`, `src/ui/about.rs` | `install` / `uninstall`, the data folder, and the window's About section |
-| `scripts/`, `.github/workflows` | Release build (strips build-machine paths, checks exploit mitigations), packaging, the install check, and CI |
+| spots, big-spots | every brush (soft, medium, hard, square, rough, splatter A/B) at 8 sizes, repeated: footprints, and whether textured brushes repeat their pattern |
+| opacity | every brush at 8 opacities with 1-5 passes, as spots, lines and back-and-forth drags |
+| blends | 6 colours over 12 base colours at 4 opacities: how colours mix |
+| textures | drags with soft and textured brushes at 5 spacings and 3 sizes |
+| random | random brush, size, opacity, colour, passes and base colour: a check for the fitted models |
 
-## Building a release
-
-Pushing a tag such as `v0.2.0` (with release notes in `docs/releases/v0.2.0.md`) has GitHub Actions build, test, install-check and publish the release. By hand:
-
+It only captures; the analysis runs afterwards on the screenshots, as often as needed,
+without painting again. Use a blank sign you don't need (every sheet starts by painting
+the whole canvas), and press CANCEL in Rust afterwards. Stopping (F9, or moving the
+mouse with the input lock off) is safe: the next run carries on from the sheet that was stopped.
 ```powershell
-pwsh scripts\build-release.ps1     # target\dist\release\rustpainter.exe, no build-machine paths
-pwsh scripts\package-release.ps1   # dist\: rustpainter.exe, the zip, SHA256SUMS.txt
-pwsh scripts\check-install.ps1 dist\rustpainter.exe   # install, check, uninstall
+& $rp deepcal --dry-run   # the sheets and their drawings (layout.png), no painting
+& $rp deepcal             # paint them (F9 to start)
 ```
+Results go to `setup\deepcal\` (the sign's setup folder): `program.json` with every
+test, and per sheet `ground.png`, `bases.png`, `after.png` and `log.json` (how long each
+setting change and stroke took). `--sheets 1,2` paints only those, `--again` repaints.
+The sheets are laid out for the sign's canvas size, so a different sign can't carry on
+a run started on another (delete the folder, or use `--out`, to start over).
 
-## License
-
-RustPainter is free for noncommercial use under the
-[PolyForm Noncommercial License 1.0.0](LICENSE.md). That covers personal use, use by
-noncommercial organizations, studying it and changing it. Anyone you pass it on to must
-also get the license and its `Required Notice:` lines, which credit the original.
-
-Selling RustPainter, or anything built on it, or using it commercially in any other way
-needs the copyright holder's permission. Ask through the project's GitHub page.
-
-Copyright 2026 FreeFlite.
+Then work out what they show (any time, without the game; it reads whichever sheets are
+finished):
+```powershell
+& $rp deepcal --analyze
+```
+This writes `setup\deepcal\analysis\`: `report.txt` (how typed colours show on screen,
+which colour space the game mixes in, every brush's footprint and real size, what each
+opacity and 1-5 passes really leave, textured drags, how well all that predicts the
+random marks compared with the planner's built-in brushes, and what every setting change
+cost), `model.json` (the same as numbers, for the planner) and `footprints.png` (every
+brush's mark as read).
