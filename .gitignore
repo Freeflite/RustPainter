@@ -1,0 +1,16 @@
+/target
+/dist
+/out
+/setup*/
+/calib
+/profiles/*
+!/profiles/rust-default.toml
+/rustpainter-*.json
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/docs/*
+!/docs/releases/
+!/docs/screenshots/
+*.old*

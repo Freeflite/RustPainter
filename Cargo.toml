@@ -1,0 +1,40 @@
+[workspace]
+members = ["crates/core", "crates/winio", "crates/picker"]
+resolver = "2"
+
+[workspace.dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_HiDpi", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_Media"] }
+
+[package]
+name = "rustpainter"
+version = "0.1.0"
+edition = "2021"
+description = "Plans and paints fast, big-brush-first strokes onto signs in the game Rust"
+license = "PolyForm-Noncommercial-1.0.0"
+repository = "https://github.com/Freeflite/RustPainter"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+rustpainter-core = { path = "crates/core" }
+rustpainter-picker = { path = "crates/picker" }
+rustpainter-winio = { path = "crates/winio" }
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "default_fonts", "accesskit"] }
+rfd = "0.18.0"
+
+[profile.dev]
+# The planner is compute-heavy; keep debug builds usable.
+opt-level = 2
+
+[profile.release]
+opt-level = 3

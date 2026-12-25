@@ -1,0 +1,107 @@
+# Every push and pull request: lint, test, and a real install and uninstall on a throwaway
+# Windows VM. Tags (v*): the release build (build-machine paths stripped, exploit mitigations
+# checked) with a signed build-provenance attestation, published as a GitHub release:
+# rustpainter.exe on its own (it offers to install itself the first time it runs), a zip with
+# the license and how-to, and checksums. Run it by hand (Actions → CI → Run workflow) for a dry
+# run that builds and packages the release without publishing it.
+#
+# Third-party actions are pinned to full commit SHAs (the comment says which release), so a
+# moved tag can't change what runs here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo clippy --release --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --release --workspace --locked
+      # The runner is a throwaway VM, so installing for its user can really be done and undone.
+      - name: Install and uninstall for real
+        run: cargo test --release --locked -p rustpainter-winio --lib -- --ignored installs_and_uninstalls_completely
+
+  release:
+    name: Release build
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: [test]
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Build, strip build-machine paths, check mitigations
+        shell: pwsh
+        run: ./scripts/build-release.ps1
+      - name: Package the exe, the zip and checksums
+        shell: pwsh
+        env:
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: ./scripts/package-release.ps1 -Tag $env:TAG
+      - name: Install the release exe, check it, uninstall it
+        shell: pwsh
+        run: ./scripts/check-install.ps1 dist/rustpainter.exe
+      - name: Attest build provenance
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/rustpainter.exe
+            dist/*.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  # Only this job may write to the repository, and only for tags; the build above never can.
+  publish:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          notes="docs/releases/$TAG.md"
+          test -f "$notes" || { echo "Missing release notes: $notes"; exit 1; }
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "RustPainter ${TAG#v}" --notes-file "$notes" --verify-tag

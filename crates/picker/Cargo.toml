@@ -1,0 +1,12 @@
+[package]
+name = "rustpainter-picker"
+version = "0.1.0"
+edition = "2021"
+description = "Fullscreen screenshot region picker (drag boxes, double-click to confirm) for RustPainter setup"
+license = "PolyForm-Noncommercial-1.0.0"
+repository = "https://github.com/Freeflite/RustPainter"
+
+[dependencies]
+anyhow.workspace = true
+image.workspace = true
+windows-sys.workspace = true

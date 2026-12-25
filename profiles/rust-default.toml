@@ -1,0 +1,84 @@
+# RustPainter paint-UI profile.
+#
+# Everything in here is a PLACEHOLDER until we calibrate against the real in-game
+# sign editor (screenshots of the UI + painting test patterns). Copy this file,
+# edit it, and pass it with --profile.
+
+name = "Rust sign editor (uncalibrated defaults)"
+
+[canvas]
+# Texture resolution of the sign/canvas being painted, in canvas pixels.
+width = 512
+height = 512
+# Color of a fresh, unpainted canvas. Leave unset to assume every pixel needs paint.
+# blank = "#FFFFFF"
+
+[colors]
+# The sign editor has a hex field, so any color can be typed in ("free"); the planner
+# picks the best `max_colors`. Use "fixed" plus `palette` to restrict it.
+mode = "free"
+max_colors = 8
+palette = []
+
+[brush]
+# Brush radii to use, in canvas pixels. 0.5 = a single-pixel dot.
+# Brush radius in canvas pixels = SIZE field value * size_scale + size_offset.
+# TODO calibrate: how the SIZE field maps to canvas pixels.
+size_scale = 1.0
+size_offset = 0.0
+radii = [0.5, 1.0, 2.0, 3.0, 5.0, 8.0, 12.0, 20.0, 32.0]
+opacity = 1.0
+# In-game SPACING while painting: distance between dabs as a fraction of the radius.
+# 0.25 keeps hard round strokes solid without thousands of dabs on big brushes.
+spacing = 0.25
+
+[timing]
+# The waits the painter uses, in milliseconds. UNCALIBRATED GUESSES (about one frame at
+# 20 FPS each); `rustpainter calibrate` will measure them in game.
+# Wait after moving to a stroke's start.
+travel_ms = 50.0
+# Wait after pressing the mouse button.
+down_ms = 50.0
+# Wait after releasing the mouse button.
+up_ms = 50.0
+# Wait after each move while the button is held, so the game registers the corner.
+vertex_ms = 50.0
+# Longest straight segment the game reliably draws in one frame (0 = no limit).
+# TODO calibrate with a fast long drag.
+max_segment_px = 64.0
+# Seconds to change color (hex field) and brush size (size field).
+color_switch = 0.6
+brush_switch = 0.4
+
+[ui]
+# Text typed before the hex digits in the colour field (e.g. "#"); empty = none.
+hex_prefix = ""
+# Wait between key presses, in milliseconds.
+key_delay_ms = 15.0
+# Wait after clicking a control, in milliseconds.
+click_settle_ms = 60.0
+# Wait after confirming a field with Enter, in milliseconds.
+field_settle_ms = 100.0
+# Set by calibration if a plain click doesn't paint a dot (dots then get a 1 px wiggle).
+dab_wiggle = false
+
+[planner]
+# Overlap between neighboring fill rows, as a fraction of the brush diameter.
+row_overlap = 0.15
+# Brushes smaller than this skip the row fill and only trace edges and lines.
+raster_min_radius = 2.0
+# A fill row must be at least this many brush radii long (shorter bits get traced instead).
+raster_min_run = 3.0
+# A traced stroke keeps going only while each pixel of movement paints this many new pixels.
+min_gain_per_px = 0.5
+# A stroke must paint at least this fraction of one brush dab of new pixels, otherwise
+# the spot is left for a smaller brush. (The smallest brush paints everything.)
+min_stroke_gain = 0.2
+# Color specks smaller than this many pixels are merged into their surroundings.
+min_region_area = 4
+# Traced strokes are straightened wherever that keeps them within this many pixels,
+# so curves cost fewer corners (frames).
+simplify_tolerance = 0.6
+# Strokes are linked into one drag when the brush can cross between them harmlessly.
+# With --spill, a link may also repaint up to this many finished pixels of a similar color.
+link_max_damage = 4
