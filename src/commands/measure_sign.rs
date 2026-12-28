@@ -53,7 +53,11 @@ pub fn measure(dir: &Path, mut setup: Setup) -> Result<()> {
     }
     say!("   Your painting covers all the marks. Click into Rust, then press F9 (Esc skips this).");
     if !wait_for_f9() {
-        say!("Skipped: the first painting's check measures the sign instead.");
+        if setup.is_measured() {
+            say!("Skipped: keeping what was measured last time.");
+        } else {
+            say!("Skipped, so this sign isn't measured: marks may come out the wrong size and leave gaps. Set it up again to measure it.");
+        }
         return Ok(());
     }
     let (prof, _) = pipeline::load_profile(None)?;

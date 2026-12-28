@@ -49,7 +49,12 @@ impl Sign {
         }
         Some(match s.texel_px {
             Some(t) => format!("{:.0} x {:.0} texture pixels, {t:.2} screen px each", s.canvas.w as f32 / t, s.canvas.h as f32 / t),
-            None => format!("Canvas {} x {} px on screen; its texture pixels aren't measured yet", s.canvas.w, s.canvas.h),
+            None if s.is_measured() => format!("Canvas {} x {} px on screen, measured", s.canvas.w, s.canvas.h),
+            None => format!(
+                "Canvas {} x {} px on screen, not measured: marks may come out the wrong size and leave gaps. Set it up \
+                 again and press F9 when it asks to measure.",
+                s.canvas.w, s.canvas.h
+            ),
         })
     }
 }

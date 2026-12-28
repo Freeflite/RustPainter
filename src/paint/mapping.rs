@@ -28,6 +28,11 @@ impl CanvasMap {
         (self.screen.x + x.clamp(0, self.screen.w - 1), self.screen.y + y.clamp(0, self.screen.h - 1))
     }
 
+    /// The canvas box on screen.
+    pub fn screen(&self) -> ScreenRect {
+        self.screen
+    }
+
     /// A plan length (e.g. a brush radius) in screen pixels.
     pub fn radius(&self, r: f32) -> f32 {
         r * (self.sx + self.sy) / 2.0

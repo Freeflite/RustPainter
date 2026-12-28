@@ -49,6 +49,12 @@ impl Setup {
         Ok(())
     }
 
+    /// Whether anything is known about how big brush marks come out on this sign. Without
+    /// it plans use the square canvas's sizes, which leave gaps on some signs.
+    pub fn is_measured(&self) -> bool {
+        self.neon.is_some() || self.texel_px.is_some() || self.size_scale.is_some()
+    }
+
     /// Fails if the screen resolution changed since setup.
     pub fn check_screen(&self) -> Result<()> {
         let (w, h) = rustpainter_winio::capture::screen_size();

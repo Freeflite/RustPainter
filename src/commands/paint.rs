@@ -93,6 +93,9 @@ pub fn paint_plan(j: &PaintJob) -> Result<Outcome> {
         Position { step: 0, stroke: 0 } => say!("About {left} of painting."),
         Position { step, stroke } => say!("Carrying on from step {step}, stroke {stroke}: about {left} left."),
     }
+    if !j.setup.is_measured() {
+        say!("Warning: this sign was never measured, so marks may come out the wrong size and leave gaps. To fix that, press Esc and set the sign up again.");
+    }
     say!("In Rust: open the sign, press the camera button, then press F9 to start (Esc cancels).");
     say!("{}", guard::stop_hint());
     if !wait_for_f9() {

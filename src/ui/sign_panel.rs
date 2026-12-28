@@ -17,7 +17,8 @@ pub fn show(ui: &mut Ui, sign: &Sign, jobs: &mut Jobs, opts: &mut guard::Options
     ui.heading("Sign");
     ui.add_space(4.0);
     match sign.describe() {
-        Some(d) => ui.label(RichText::new(d).small()),
+        Some(d) if sign.setup().is_some_and(|s| s.is_measured()) => ui.label(RichText::new(d).small()),
+        Some(d) => ui.label(RichText::new(d).small().color(warn)),
         None => ui.label(RichText::new("Not set up yet").small().color(warn)),
     };
     ui.add_space(6.0);

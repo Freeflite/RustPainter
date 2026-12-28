@@ -7,6 +7,7 @@
 use crate::out::say;
 pub mod check;
 pub mod mapping;
+mod pace;
 pub mod texels;
 pub mod progress;
 pub mod verify;
@@ -16,6 +17,7 @@ use crate::game::driver::Driver;
 use crate::game::layout::{BrushType, Tool};
 use anyhow::Result;
 use mapping::{subdivide, CanvasMap};
+use pace::Pace;
 use progress::Progress;
 use rustpainter_core::color::{parse_hex, to_hex};
 use rustpainter_core::estimate::stroke_seconds;
@@ -60,17 +62,22 @@ pub fn paint(
     let mut progress = Progress::new(total_est, done_est, strokes().count(), strokes().filter(before).count());
 
     prepare(d, ctl, prof).map_err(fail(from))?;
+    let mut pace = Pace::new(&prof.timing);
     for (si, step) in plan.steps.iter().enumerate().skip(from.step) {
         let first = if si == from.step { from.stroke } else { 0 };
         let line = set_up_steadily(d, ctl, prof, map, plan, step).map_err(fail(Position { step: si, stroke: first }))?;
         log.push(format!("step {si}: {line}, {} strokes", step.strokes.len()));
+        if let Some(note) = pace.keep_up(d, map.screen()).map_err(fail(Position { step: si, stroke: first }))? {
+            say!("{note}");
+            log.push(format!("step {si}: {note}"));
+        }
         for (ki, stroke) in step.strokes.iter().enumerate().skip(first) {
             let at = Position { step: si, stroke: ki };
             let pts: Vec<(i32, i32)> = stroke.iter().map(|&p| map.point(p)).collect();
             let pts = subdivide(&pts, prof.timing.max_segment_px * map.radius(1.0));
             let mut settle = if ki == first { AFTER_UI_SETTLE_MS } else { 0.0 };
             loop {
-                draw_stroke(d, &pts, &prof.timing, prof.ui.dab_wiggle, settle).map_err(fail(at))?;
+                draw_stroke(d, &pts, pace.timing(), prof.ui.dab_wiggle, settle).map_err(fail(at))?;
                 if !d.take_paused() {
                     break;
                 }
